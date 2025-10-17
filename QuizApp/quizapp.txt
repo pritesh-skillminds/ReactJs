@@ -1,0 +1,71 @@
+case ACTIONS.SET_SETTINGS:
+  return { ...state, settings: { ...state.settings, ...action.payload } };
+
+Outer object: { ...state, settings: /* ... */ }
+...state is the object spread operator. It copies all properties from the old state into a new object.
+Then settings: { ... } overrides the settings property in that new object with a new settings object.
+Result: a brand-new state object whose settings property is replaced with whatever you provide — everything else (questions, score, etc.) stays the same (copied).
+
+Inner object: { ...state.settings, ...action.payload }
+...state.settings copies the current settings (category, difficulty, amount) into a new object.
+...action.payload copies properties from the dispatched payload after those, so any properties in payload overwrite the same keys from state.settings.
+Result: a merged settings object where only keys provided in payload change; other keys remain as before.
+
+
+
+
+
+
+[ Component ]
+     |
+     | dispatch({
+     |    type: "SET_SETTINGS",
+     |    payload: { category: "9" }
+     | })
+     v
+[ Reducer ]  <--- Receives state + action
+     | 
+     | Checks action.type -> "SET_SETTINGS"
+     | Updates state.settings using action.payload
+     v
+[ New State ]
+     |
+     | React re-renders components consuming the state
+     v
+[ Updated UI ] -> Shows new quiz category selected
+
+
+
+
+
+
+
+
+
+
+
+		-----home.jsx----
+
+Full Flow (How it works together)
+
+User opens Home page.
+
+useQuiz() gives access to global state (current settings) and dispatch.
+
+User selects a category and difficulty — stored in local state.
+
+When they click Start Quiz:
+
+dispatch({ type: "SET_SETTINGS", payload: { category, difficulty } })
+→ updates global settings in QuizContext.
+
+navigate("/quiz") redirects user to Quiz page.
+
+On Quiz page, you can use the updated global settings (state.settings) to fetch questions from the API.
+
+
+“In the Home component, the user selects the quiz category and difficulty.
+These values are first stored locally, and when the user clicks Start Quiz,
+we use dispatch to send an action to the global reducer, updating the global quiz settings.
+After that, we navigate to the quiz page.
+This ensures all other components (like the quiz and results) can access the same updated data from our context.”
